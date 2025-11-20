@@ -4,5 +4,6 @@ import by.ilyushenko.film.dto.MovieEvent;
 
 public interface MovieEventProducer {
     void sendMovieSavedEvent(MovieEvent event);
+    void sendMovieDeletedEvent(MovieEvent event);
 }
 

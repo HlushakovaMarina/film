@@ -14,6 +14,8 @@ public class RabbitMQConfig {
     public static final String EXCHANGE_NAME = "movie.exchange";
     public static final String QUEUE_NAME = "movie.queue";
     public static final String ROUTING_KEY = "movie.saved";
+    public static final String ROUTING_KEY_DELETE = "movie.deleted";
+
 
     @Bean
     public Queue movieQueue() {
@@ -32,7 +34,13 @@ public class RabbitMQConfig {
                 .to(movieExchange())
                 .with(ROUTING_KEY);
     }
-
+    @Bean
+    public Binding movieBinding1() {
+        return BindingBuilder
+                .bind(movieQueue())
+                .to(movieExchange())
+                .with(ROUTING_KEY_DELETE);
+    }
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();

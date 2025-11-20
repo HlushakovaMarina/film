@@ -21,9 +21,24 @@ public class MovieEventProducerImpl implements MovieEventProducer {
             rabbitTemplate.convertAndSend(
                     RabbitMQConfig.EXCHANGE_NAME,
                     RabbitMQConfig.ROUTING_KEY,
+                    event);
+            log.info("Movie saved event sent successfully for movie: {}", event.getTitle());
+        } catch (Exception e) {
+            log.error("Failed to send movie delete event for movie: {}", event.getTitle(), e);
+            throw new RuntimeException("Failed to send movie event", e);
+        }
+    }
+
+    @Override
+    public void sendMovieDeletedEvent(MovieEvent event) {
+        try {
+            log.info("Event film removed: {}", event.getTitle());
+            rabbitTemplate.convertAndSend(
+                    RabbitMQConfig.EXCHANGE_NAME,
+                    RabbitMQConfig.ROUTING_KEY_DELETE,
                     event
             );
-            log.info("Movie saved event sent successfully for movie: {}", event.getTitle());
+            log.info("Movie Delete Event: Movie successfully deleted: {}", event.getTitle());
         } catch (Exception e) {
             log.error("Failed to send movie saved event for movie: {}", event.getTitle(), e);
             throw new RuntimeException("Failed to send movie event", e);

@@ -38,7 +38,7 @@ services:
   # Второй сервис из другого репозитория
   movie_processing_service:
     build:
-      context: ../../work/film_processor  # Путь к другому репозиторию (укажите правильный путь)
+      context: ../film_processor  # Путь к другому репозиторию (укажите правильный путь)
       dockerfile: Dockerfile
     container_name: movie_processing_service
     ports:

@@ -26,7 +26,7 @@ public class MovieServiceImpl implements MovieService {
             throw new IllegalArgumentException("Movie with IMDb ID " + movie.getImdbId() + " already exists");
         }
         Movie saved = movieRepository.save(movie);
-        
+
         // Отправка события в очередь после успешного сохранения
         try {
             MovieEvent event = convertToEvent(saved);
@@ -35,10 +35,10 @@ public class MovieServiceImpl implements MovieService {
             log.error("Failed to send movie event, but movie was saved: {}", saved.getTitle(), e);
             // Не прерываем транзакцию, если отправка события не удалась
         }
-        
+
         return saved;
     }
-    
+
     private MovieEvent convertToEvent(Movie movie) {
         return MovieEvent.builder()
                 .id(movie.getId())
@@ -77,20 +77,28 @@ public class MovieServiceImpl implements MovieService {
         if (!movieRepository.existsById(id)) {
             throw new IllegalArgumentException("Movie with ID " + id + " not found");
         }
-        movieRepository.deleteById(id);
-    }
+            Movie deleteMovie = movieRepository.findById(id).get();
 
-    @Override
-    @Transactional(readOnly = true)
-    public boolean isMovieSaved(String imdbId) {
-        return movieRepository.existsByImdbId(imdbId);
-    }
+            try {
+                MovieEvent event = convertToEvent(deleteMovie);
+                movieEventProducer.sendMovieDeletedEvent(event);
+            } catch (Exception e) {
+                log.error("Failed to send movie event, but movie was deleted: {}", deleteMovie.getTitle(), e);
+            }
+            movieRepository.deleteById(id);
+        }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Movie getMovieById(Long id) {
-        return movieRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Movie with ID " + id + " not found"));
+        @Override
+        @Transactional(readOnly = true)
+        public boolean isMovieSaved (String imdbId){
+            return movieRepository.existsByImdbId(imdbId);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public Movie getMovieById (Long id){
+            return movieRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Movie with ID " + id + " not found"));
+        }
     }
-}
 
