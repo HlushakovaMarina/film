@@ -13,5 +13,6 @@ public interface MovieApiService {
     // Методы для получения списка результатов поиска
     SearchResponse.MovieSearchResult[] searchMoviesList(String title);
     MovieApiResponse getMovieDetails(String imdbId);
+    String searchByMovieTitle(String title);
 }
 
