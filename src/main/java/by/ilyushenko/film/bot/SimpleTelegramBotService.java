@@ -2,6 +2,7 @@ package by.ilyushenko.film.bot;
 
 import by.ilyushenko.film.service.MovieApiService;
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 
 
 @Service
@@ -15,16 +16,16 @@ public class SimpleTelegramBotService implements TelegramBotService {
     }
 
     @Override
-    public String processMessage(String text) {
-        String lowerText = text.toLowerCase().trim();
-        if ("/start".equals(lowerText) || "/help".equals(lowerText)) {
-            return "Привет! Я еще не готов";
-        }
+    public String processMessage(String text, Long chatId) {
 
-        if (lowerText.startsWith("/films ")) {
-            String title = text.substring(7).trim();
-            return movieApiService.searchByMovieTitle(title);
-        }
+
         return "Вы написали " + text + "Я такой команды не знаю";
+    }
+
+    @Override
+    public SendMessage processFilm(String title, Long chatId) {
+        SendMessage message = movieApiService.searchByMovieTitle(title, chatId);
+        return message;
+
     }
 }

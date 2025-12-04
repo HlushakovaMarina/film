@@ -3,6 +3,7 @@ package by.ilyushenko.film.service;
 import by.ilyushenko.film.dto.MovieApiResponse;
 import by.ilyushenko.film.dto.SearchResponse;
 import by.ilyushenko.film.model.Movie;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 
 public interface MovieApiService {
     MovieApiResponse searchByTitle(String title);
@@ -13,6 +14,6 @@ public interface MovieApiService {
     // Методы для получения списка результатов поиска
     SearchResponse.MovieSearchResult[] searchMoviesList(String title);
     MovieApiResponse getMovieDetails(String imdbId);
-    String searchByMovieTitle(String title);
+    SendMessage searchByMovieTitle(String title, Long chatId);
 }
 

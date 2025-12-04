@@ -15,6 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+
+
 
 @Slf4j
 @Service
@@ -369,12 +375,29 @@ public class MovieApiServiceImpl implements MovieApiService {
     }
 
     @Override
-    public String searchByMovieTitle(String title) {
+    public SendMessage searchByMovieTitle(String title, Long chatId) {
         SearchResponse.MovieSearchResult[] movieSearchResults = searchMoviesList(title);
-        String s = "";
-        for (int i = 0; i < movieSearchResults.length - 1; i++) {
-            s += movieSearchResults[i].getTitle() + "\n" + movieSearchResults[i].getImdbId() + "\n";
+        InlineKeyboardMarkup keyboardMarkup = new InlineKeyboardMarkup();
+        List<List<InlineKeyboardButton>> keyboard = new ArrayList<>();
+        String messageText = "Список сохраненных фильмов:\n\nВыберите фильм для просмотра подобной информации:";
+        for(SearchResponse.MovieSearchResult result : movieSearchResults){
+            List<InlineKeyboardButton> row = new ArrayList<>();
+            InlineKeyboardButton button = new InlineKeyboardButton();
+            String buttonText = result.getTitle();
+            if(result.getYear() != null){
+                buttonText += " (" + result.getYear() + ")";
+            }
+            button.setText(buttonText);
+            button.setCallbackData("search_" + result.getImdbId());
+            row.add(button);
+            keyboard.add(row);
         }
-        return s;
+        keyboardMarkup.setKeyboard(keyboard);
+        SendMessage message = new SendMessage();
+        message.setChatId(chatId);
+        message.setText(messageText);
+        message.setReplyMarkup(keyboardMarkup);
+       return message;
+        }
     }
-}
+
